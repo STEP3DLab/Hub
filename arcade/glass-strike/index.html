@@ -46,8 +46,8 @@ h1{font-size:clamp(36px,5vw,65px);letter-spacing:-.06em;color:var(--paper);text-
  <g transform="translate(204 152) rotate(9)" fill="#121825" stroke="#121825" stroke-width="2"><ellipse cy="2" rx="3" ry="5"/><ellipse cy="9" rx="4" ry="6"/><path fill="none" d="M-2 1l-7-7-1-6m8 15-12-4-5-7m16 13-11 4-4 8m16-9-8 9 1 9M2 1l7-7 1-6M2 3l12-4 5-7M3 5l11 4 4 8M2 8l8 9-1 9"/></g>
 </g></svg>
 <div class="record"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zm0 2H4v2c0 3 2 4 4 4m9-6h3v2c0 3-2 4-4 4m-4 2v4m-4 2h8"/></svg><div><small>Рекорд</small><b id="best">0</b></div></div></div>
-<section class="console" aria-label="Игра"><div class="hud"><div class="metric"><small>Раунд</small><b><span id="round">1</span><i> / 5</i></b></div><div class="metric"><small>Бросок</small><b><span id="attempt">1</span><i> / 2</i></b></div><div class="metric"><small>Очки</small><b id="score">0</b></div><div class="pins" title="Бутылок на дорожке"><svg viewBox="0 0 10 22"><path d="M3 1h4v2H6.6v4c0 2.2 2.4 2.8 2.4 5v8c0 .8-.5 1-1 1H2c-.5 0-1-.2-1-1v-8c0-2.2 2.4-2.8 2.4-5V3H3z"/></svg><b class="count" id="left" aria-label="Осталось бутылок">10</b></div></div>
-<div class="stage"><canvas id="arena" tabindex="0" aria-label="Дорожка. Наведите шар мышью или стрелками, удерживайте и отпустите для броска."></canvas><div class="toast" id="toast" aria-hidden="true"></div></div>
+<section class="console" aria-label="Игра"><div class="hud"><div class="metric"><small>Раунд</small><b><span id="round">1</span><i> / 5</i></b></div><div class="metric"><small>Бросок</small><b><span id="attempt">1</span><i> / 2</i></b></div><div class="metric"><small>Очки</small><b id="score">0</b></div><div class="pins" title="Бутылок на дорожке"><svg viewBox="0 0 10 22"><path d="M3 1h4v2H6.6v4c0 2.2 2.4 2.8 2.4 5v8c0 .8-.5 1-1 1H2c-.5 0-1-.2-1-1v-8c0-2.2 2.4-2.8 2.4-5V3H3z"/></svg><b class="count" id="left" aria-label="Осталось бутылок">9</b></div></div>
+<div class="stage"><canvas id="arena" tabindex="0" aria-label="На дорожке Человек-паук и девять бутылок. Наведите шар мышью или стрелками, удерживайте и отпустите для броска."></canvas><div class="toast" id="toast" aria-hidden="true"></div></div>
 <div class="web-tools"><button type="button" id="web" class="web-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M3 3l3 18M3 3l18 3M3 3l10 18M3 3l18 10M4 11q3-1 4-3 2-1 3-4M5 17q4-2 5-5 4-1 7-7"/></svg>Паутинный бросок</button><small id="webInfo" aria-live="polite">Один заряд на раунд</small></div><div class="deck"><div class="aim"><strong id="state" aria-live="polite">Ваш бросок</strong><span id="hint">Выберите направление на дорожке.</span></div><div class="power"><small>Сила броска <output id="percent">0%</output></small><div class="meter"><i id="fill"></i></div></div><button class="launch" id="launch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="10" cy="9" r=".6"/><circle cx="14" cy="8.8" r=".6"/><circle cx="12" cy="12" r=".6"/></svg><span id="action">Бросить шар</span></button></div></section>
 <div class="keys"><span><kbd>←</kbd><kbd>→</kbd> прицел &nbsp; <kbd>Пробел</kbd> удерживайте для сильного броска</span><button id="reset" class="restart">Начать заново</button></div></main>
 <dialog id="modal" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogCopy"></div><button id="confirm" class="launch"></button><button id="cancel" class="cancel">Продолжить игру</button></dialog>
@@ -111,7 +111,80 @@ function ball(x,z,t){const p=proj(x,z),r=Math.min(H*.095,W*.09)*p.s,y=p.y-r*.82;
  for(const [xx,yy,rr] of [[-.23,-.36,.12],[.08,-.47,.105],[-.015,-.14,.135]]){const a=t*4+yy;const dep=Math.cos(a);if(dep<.15)continue;const hx=xx*r,hy=Math.sin(a)*r*.84;ctx.beginPath();ctx.ellipse(hx,hy,rr*r,rr*r*.8*dep,-.35,0,7);ctx.fillStyle='#381d40';ctx.fill();ctx.strokeStyle='#ff9988';ctx.lineWidth=Math.max(.5,r*.025);ctx.stroke()}
  ctx.restore()}
 function tone(freq,duration,gain,type='sine',delay=0,end=freq){if(!soundOn||!ctxAudio)return;let a=ctxAudio,t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.02)}
-function newRack(){game.webReady=true;game.webArmed=false;game.webActive=false;game.webSpent=false;game.threads=[];game.bottles=[];for(let row=0;row<4;row++)for(let k=0;k<=row;k++)game.bottles.push({x:(k-row*.5)*.37,z:.73+row*.14,type:(k+row)%3,alive:true});game.attempt=1;game.hits=0;ready()}
+function newRunner(){
+ return {x:0,z:.73,direction:1,stride:0,wait:.75,speed:0,
+  dodged:false,dodgeTime:0,dodgeDuration:.38,startX:0,endX:0,lift:0,callout:0};
+}
+function moveRunner(dt){
+ const h=game.runner;
+ if(game.phase==='ended'){h.speed=0;return}
+ h.callout=Math.max(0,h.callout-dt);
+ // Predict the crossing at the runner's depth, independent of aim changes after launch.
+ if(game.phase==='roll'&&!h.dodged&&game.z>=.19&&game.z<h.z){
+  const crossing=game.target*h.z/.87;
+  if(Math.abs(crossing-h.x)<.48){
+   h.dodged=true;h.dodgeTime=h.dodgeDuration;h.startX=h.x;
+   const left=clamp(crossing-.62,-.94,.94),right=clamp(crossing+.62,-.94,.94);
+   h.endX=h.x<crossing?left:right;
+   if(Math.abs(h.endX-crossing)<.48)h.endX=h.endX===left?right:left;
+   h.direction=Math.sign(h.endX-h.x)||1;h.callout=.82;
+   tone(460,.15,.027,'triangle',0,870);
+  }
+ }
+ if(h.dodgeTime>0){
+  h.dodgeTime=Math.max(0,h.dodgeTime-dt);const t=1-h.dodgeTime/h.dodgeDuration;
+  h.x=h.startX+(h.endX-h.startX)*(1-(1-t)**2);h.lift=Math.sin(Math.PI*t)*(reduced?.09:.28);
+  h.speed=1;h.stride+=dt*18;if(h.dodgeTime===0){h.wait=.45;h.direction=h.x>0?-1:1}
+  return;
+ }
+ h.lift=0;
+ if(h.wait>0||(game.phase==='roll'&&h.dodged)){h.wait=Math.max(0,h.wait-dt);h.speed=0;return}
+ const limit=.37,velocity=.30;
+ h.x+=h.direction*velocity*dt;h.speed=.74;h.stride+=dt*10;
+ if((h.direction===1&&h.x>=limit)||(h.direction===-1&&h.x<=-limit)){
+  h.direction*=-1;h.wait=.34;
+ }
+}
+function drawRunner(){
+ const h=game.runner,p=proj(h.x,h.z),height=H*.63*p.s;
+ const ink='#12172a',red='#ed343d',blue='#24509a',foot=Math.sin(h.stride)*h.speed;
+ ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#17152c70';ctx.beginPath();
+ ctx.ellipse(0,0,height*.18*(1-h.lift),height*.042,0,0,Math.PI*2);ctx.fill();
+ ctx.scale(height/100,height/100);ctx.translate(0,-100*h.lift);
+ const jump=h.dodgeTime>0;
+ if(jump&&!reduced){for(let i=0;i<3;i++)line(ctx,-h.direction*(20+3*i),-50+i*7,-h.direction*(40+5*i),-48+i*7,'#fff2bf',1.6)}
+ ctx.save();ctx.scale(h.direction,1);ctx.translate(0,-Math.abs(foot)*2);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ function limb(points,colors,width){
+  for(let i=0;i<2;i++){const a=points[i],b=points[i+1];line(ctx,...a,...b,ink,width+2.7);line(ctx,...a,...b,colors[i],width)}
+ }
+ const backFoot=jump?[-23,-16]:[-9-12*foot,-4-6*Math.max(0,foot)];
+ const frontFoot=jump?[17,-7]:[9+12*foot,-4-6*Math.max(0,-foot)];
+ limb([[-5,-42],[-9-6*foot,jump?-30:-23],backFoot],['#1a356b','#be253b'],7);
+ limb([[4,-42],[9+8*foot,jump?-31:-24],frontFoot],[blue,red],8);
+ line(ctx,frontFoot[0]-1,frontFoot[1],frontFoot[0]+5,frontFoot[1]+1,red,5);
+ limb([[-7,-66],[-13-4*foot,-52],[-14-8*foot,jump?-67:-48-6*foot]],[blue,'#be253b'],6);
+ poly(ctx,[[-10,-70],[8,-70],[13,-63],[7,-49],[7,-42],[-7,-40],[-9,-50],[-13,-62]],ink);
+ poly(ctx,[[-9,-68],[7,-69],[11,-62],[5,-49],[5,-43],[-6,-43],[-7,-52],[-11,-62]],red);
+ poly(ctx,[[-10,-60],[-4,-54],[-5,-46],[4,-46],[7,-53],[8,-48],[6,-42],[-7,-42]],blue);
+ ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(0,-58,1.7,4,0,0,7);ctx.fill();
+ for(const side of [-1,1]){for(let i=0;i<3;i++){line(ctx,0,-60+i*2,side*(4+i),-62+i*3,ink,1);line(ctx,side*(4+i),-62+i*3,side*(5+i),-65+i*6,ink,1)}}
+ limb([[8,-65],[16+5*foot,jump?-70:-54],[jump?28:17+8*foot,jump?-79:-55-7*foot]],[red,red],6);
+ // Bold black eye rims and white lenses keep the mask readable on a phone.
+ ctx.save();ctx.translate(1,-83);ctx.rotate(jump?.13:.07);ctx.beginPath();ctx.ellipse(0,0,12.5,16,0,0,7);
+ ctx.fillStyle=red;ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle=ink;ctx.stroke();ctx.clip();
+ for(const end of [[-12,-15],[0,-17],[12,-15],[15,0],[11,15],[0,18],[-12,14],[-15,0]])line(ctx,0,2,...end,'#792637',.95);
+ for(let i=0;i<2;i++){ctx.strokeStyle='#75253a';ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(0,2,6+i*4,7+i*5,0,0,7);ctx.stroke()}
+ poly(ctx,[[-12,-5],[-2,0],[-3,5],[-7,5],[-10,2]],ink);poly(ctx,[[1,0],[12,-7],[10,2],[5,6],[2,5]],ink);
+ poly(ctx,[[-10,-3],[-3,1],[-4,4],[-7,3]],'#fff9e1');poly(ctx,[[3,1],[10,-4],[8,2],[5,4],[3,4]],'#fff9e1');
+ ctx.restore();ctx.restore();
+ if(h.callout>0){ctx.font='italic 900 11px Arial';ctx.textAlign='center';const w=69,x=21,y=-117;
+  poly(ctx,[[x-w/2,y-10],[x+w/2,y-10],[x+w/2-2,y+5],[x+1,y+5],[x-7,y+12],[x-6,y+5],[x-w/2-2,y+5]],ink);
+  ctx.fillStyle='#ffda57';ctx.fillRect(x-w/2+1,y-9,w-3,12);ctx.fillStyle=ink;ctx.fillText('Увернулся!',x,y+1)}
+ ctx.restore();
+}
+
+function newRack(){game.runner=newRunner();game.webReady=true;game.webArmed=false;game.webActive=false;game.webSpent=false;game.threads=[];game.bottles=[];for(let row=1;row<4;row++)for(let k=0;k<=row;k++)game.bottles.push({x:(k-row*.5)*.37,z:.73+row*.14,type:(k+row)%3,alive:true});game.attempt=1;game.hits=0;ready()}
 function newGame(){game={round:1,score:0,phase:'ready',bottles:[]};particles=[];waves=[];chain=[];shake=0;$('toast').textContent='';newRack()}
 function ready(){game.phase='ready';held=null;charge=0;age=0;aim=0;game.z=0;game.x=0;$('state').textContent='Ваш бросок';$('hint').textContent='Выберите направление на дорожке.';$('action').textContent='Бросить шар';sync()}
 function syncWeb(){
@@ -123,7 +196,7 @@ $('web').onclick=()=>{if(game.phase!=='ready'||!game.webReady)return;game.webArm
 function sync(){syncWeb();$('round').textContent=game.round;$('attempt').textContent=game.attempt;$('score').textContent=game.score;$('left').textContent=game.bottles.filter(b=>b.alive).length;$('launch').disabled=!['ready','charge','ended'].includes(game.phase);$('percent').textContent=Math.round(charge*100)+'%';$('fill').style.width=charge*100+'%'}
 function announce(s){$('toast').textContent=s;noticeUntil=now+1.5}
 function startCharge(source){if(game.phase!=='ready'||$('modal').open)return;held=source;game.phase='charge';age=0;charge=.38;$('state').textContent='Наберите силу';$('hint').textContent='Отпустите, чтобы бросить.';sync()}
-function release(source){if(game.phase!=='charge'||held!==source)return;held=null;game.webActive=game.webArmed;game.webSpent=false;if(game.webActive)game.webReady=false;game.webArmed=false;game.phase='roll';game.flightPower=charge;game.z=0;game.x=0;game.hits=0;game.target=aim;chain=[];age=0;$('state').textContent='Шар на дорожке';$('hint').textContent='';$('action').textContent='Бросок…';tone(160,.55,.09,'sine',0,43);sync()}
+function release(source){if(game.phase!=='charge'||held!==source)return;held=null;game.webActive=game.webArmed;game.webSpent=false;if(game.webActive)game.webReady=false;game.webArmed=false;game.phase='roll';game.runner.dodged=false;game.flightPower=charge;game.z=0;game.x=0;game.hits=0;game.target=aim;chain=[];age=0;$('state').textContent='Шар на дорожке';$('hint').textContent='';$('action').textContent='Бросок…';tone(160,.55,.09,'sine',0,43);sync()}
 function cancelHold(){if(game?.phase==='charge'){const a=aim;ready();aim=a}}
 function castWeb(origin){
  game.webSpent=true;const targets=game.bottles.filter(b=>b.alive&&!b.caught).sort((a,b)=>Math.abs(b.x-game.x)-Math.abs(a.x-game.x)).slice(0,4);
@@ -144,7 +217,7 @@ function shatter(b,canSpread){if(!b.alive||b.caught)return;b.alive=false;if(game
  if(canSpread){let radius=.32+game.flightPower*.34;for(const other of game.bottles){const dz=other.z-b.z;if(other.alive&&dz>.05&&dz<.19&&Math.hypot(other.x-b.x,dz*1.4)<radius){chain.push({b:other,at:now+.07+Math.abs(other.x-b.x)*.16,spread:game.flightPower>.62})}}}sync()}
 function finishShot(){game.webActive=false;const left=game.bottles.filter(b=>b.alive).length;let msg=game.hits?'Разбито: '+game.hits:'Мимо!';if(!left){const strike=game.attempt===1;game.score+=strike?500:200;msg=strike?'СТРАЙК! +500':'СПЭР! +200';tone(523,.18,.055);tone(784,.24,.05,'sine',.11)}announce(msg);$('state').textContent=msg;game.phase='settle';age=0;sync()}
 function advance(){if(game.bottles.some(b=>b.alive)&&game.attempt===1){game.attempt=2;ready()}else if(game.round<5){game.round++;newRack()}else{game.phase='ended';charge=0;if(game.score>best){best=game.score;try{localStorage.setItem('glass-strike-best-v1',String(best))}catch{}}$('best').textContent=best;$('state').textContent='Игра окончена';$('hint').textContent='Ваш результат — '+game.score+' очков.';$('action').textContent='Сыграть ещё';announce(game.score+' очков');sync()}}
-function step(dt){age+=dt;if(game.phase==='charge'){const t=(age*.87+.38)%1.94;charge=Math.min(1,t<=1?t:1.94-t+.06);sync()}
+function step(dt){age+=dt;moveRunner(dt);if(game.phase==='charge'){const t=(age*.87+.38)%1.94;charge=Math.min(1,t<=1?t:1.94-t+.06);sync()}
  if(game.phase==='roll'){game.z+=dt*(.66+game.flightPower*.58);game.x=game.target*Math.min(game.z/.87,1.45);for(const b of game.bottles)if(b.alive&&Math.abs(b.z-game.z)<.072&&Math.abs(b.x-game.x)<.18+game.flightPower*.055)shatter(b,true);
  const pending=chain;chain=[];for(const hit of pending){if(hit.at<=now)shatter(hit.b,hit.spread);else chain.push(hit)}updateWeb();if(game.z>1.41&&!chain.length&&!game.threads.length)finishShot()}
  else if(game.phase==='settle'&&age>1.52)advance();
@@ -152,7 +225,7 @@ function step(dt){age+=dt;if(game.phase==='charge'){const t=(age*.87+.38)%1.94;c
 function render(){ctx.save();if(shake>0)ctx.translate(rand(-1,1)*shake*15,rand(-1,1)*shake*12);ctx.drawImage(background,0,0,W,H);
  if(game.webActive&&game.phase==='roll'&&game.z<1.29){const p=proj(game.x,game.z);const r=Math.min(H*.095,W*.09)*p.s;ctx.save();ctx.strokeStyle='#f7f4df';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-r*.82,r*1.18,r*1.13,0,0,Math.PI*2);ctx.stroke();for(let i=-1;i<=1;i++)line(ctx,p.x+i*r*.72,p.y+r*.1,p.x+i*r*1.22,p.y+r*.92,'#fff5ce',1.2);ctx.restore()}
  if(['ready','charge'].includes(game.phase)){const a=proj(0,.07),b=proj(aim,.87);ctx.save();ctx.setLineDash([4,8]);line(ctx,a.x,a.y,b.x,b.y,'#fff3c2bb',1.8);ctx.restore();ctx.strokeStyle='#fff5c2';ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(b.x,b.y,8,3,0,0,7);ctx.stroke()}
- const objects=game.bottles.filter(b=>b.alive).map(b=>({z:b.z,draw:()=>bottle(b)}));if(['charge','ready','roll'].includes(game.phase)&&game.z<1.29)objects.push({z:game.z,draw:()=>ball(game.x,game.z,game.z*4)});objects.sort((a,b)=>b.z-a.z).forEach(o=>o.draw());drawWeb();
+ const objects=game.bottles.filter(b=>b.alive).map(b=>({z:b.z,draw:()=>bottle(b)}));objects.push({z:game.runner.z,draw:drawRunner});if(['charge','ready','roll'].includes(game.phase)&&game.z<1.29)objects.push({z:game.z,draw:()=>ball(game.x,game.z,game.z*4)});objects.sort((a,b)=>b.z-a.z).forEach(o=>o.draw());drawWeb();
  for(const w of waves){ctx.globalAlpha=w.life/.35;ctx.strokeStyle='#f3f9dc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.stroke()}ctx.globalAlpha=1;
  for(const q of particles){ctx.save();ctx.globalAlpha=Math.min(1,q.life*3);ctx.translate(q.x,q.y);ctx.rotate(q.rot);poly(ctx,[[0,-q.size],[-q.size*.53,q.size],[q.size*.65,q.size*.46]],q.color);ctx.restore()}ctx.restore()}
 function frame(ms){const dt=last?Math.min(.045,(ms-last)/1000):0;last=ms;if(!$('modal').open&&!document.hidden){now+=dt;step(dt)}render();requestAnimationFrame(frame)}
@@ -164,7 +237,7 @@ document.addEventListener('keydown',e=>{if($('modal').open)return;if(e.target.cl
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&held==='key'){e.preventDefault();release('key')}});window.addEventListener('blur',cancelHold);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelHold()});
 $('sound').onclick=async()=>{try{ctxAudio=ctxAudio||new (window.AudioContext||window.webkitAudioContext)();await ctxAudio.resume();soundOn=!soundOn;$('sound').setAttribute('aria-pressed',soundOn);$('sound').setAttribute('aria-label',soundOn?'Выключить звук':'Включить звук');$('soundText').textContent=soundOn?'Со звуком':'Без звука';$('wave').setAttribute('d',soundOn?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6');tone(540,.1,.04)}catch{$('soundText').textContent='Звук недоступен'}};
 function modal(title,html,yes,fn,cancel){cancelHold();$('dialogTitle').textContent=title;$('dialogCopy').innerHTML=html;$('confirm').textContent=yes;$('cancel').hidden=!cancel;dialogAction=fn;$('modal').showModal()}
-$('help').onclick=()=>modal('Как играть','<p>На телефоне коснитесь дорожки и ведите пальцем влево или вправо. Отпустите, когда шкала силы заполнится. На компьютере прицельтесь мышью или стрелками и удерживайте пробел.</p><p>В каждом из пяти раундов у вас два броска. Бутылка приносит 100 очков. Все десять с первого броска дают ещё 500 очков, со второго — 200. Сильный удар может запустить цепную реакцию.</p><p><b>Паутинный бросок.</b> Один раз за раунд нажмите кнопку паутины перед броском. При первом попадании Человек-паук стянет к шару до четырёх оставшихся бутылок. За каждую из них вы получите ещё 50 очков. Промах расходует заряд.</p>','Понятно',null,false);
+$('help').onclick=()=>modal('Как играть','<p>На телефоне коснитесь дорожки и ведите пальцем влево или вправо. Отпустите, когда шкала силы заполнится. На компьютере прицельтесь мышью или стрелками и удерживайте пробел.</p><p>На передней позиции стоит Человек-паук. Он бегает перед бутылками и отпрыгивает, когда шар летит в его сторону. Ваша цель — девять бутылок. В каждом из пяти раундов у вас два броска. Бутылка приносит 100 очков. Все девять с первого броска дают ещё 500 очков, со второго — 200. Сильный удар может запустить цепную реакцию.</p><p><b>Паутинный бросок.</b> Один раз за раунд нажмите кнопку паутины перед броском. При первом попадании Человек-паук стянет к шару до четырёх оставшихся бутылок. За каждую из них вы получите ещё 50 очков. Промах расходует заряд.</p>','Понятно',null,false);
 $('reset').onclick=()=>modal('Начать заново?','<p>Текущий счёт сбросится. Сохранённый рекорд останется.</p>','Новая игра',newGame,true);
 $('confirm').onclick=()=>{$('modal').close();if(dialogAction)dialogAction()};$('cancel').onclick=()=>$('modal').close();
 new ResizeObserver(resize).observe(canvas);resize();newGame();requestAnimationFrame(frame);
