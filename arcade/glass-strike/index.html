@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b13">
 <title>Glass Strike — неоновый боулинг</title>
 <style>
@@ -10,7 +10,7 @@ main{padding:22px 0 24px}.intro{display:flex;align-items:flex-end;justify-conten
 @media(max-width:730px){.bar,main{width:calc(100% - 24px)}main{padding-top:15px}.deck{padding:13px;grid-template-columns:1fr 1fr;gap:10px 16px}.aim{grid-column:1/-1}.hud{padding:9px 12px;gap:13px}.metric+.metric{padding-left:12px}.metric{gap:5px}.metric small{font-size:10px}.metric b,.count{font-size:17px}.keys span{display:none}.keys{justify-content:flex-end;margin:2px 0}.tool{min-width:38px;justify-content:center}.tool span{display:none}.intro{margin-bottom:12px}.record small{font-size:10px}.record{gap:6px}.console{border-radius:12px}canvas{height:clamp(285px,45svh,430px)}}
 @media(max-width:390px){.hud{gap:7px}.metric+.metric{padding-left:7px}.metric{flex-direction:column;align-items:flex-start}.pins{gap:3px}.bar{min-height:49px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-</style>
+</style></head><body>
 <header><div class="bar"><div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path fill="#72f5ea" d="M0 26 13 6h6L6 26z"/><path fill="#ff69ba" d="m11 26 13-20h6L17 26zm11 0L35 6h5L28 26z"/></svg>STRIKE ARCADE</div><div class="tools"><button class="tool" id="sound" aria-label="Включить звук" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="m16 9 6 6m0-6-6 6"/></svg><span id="soundText">Без звука</span></button><button class="tool" id="help" aria-label="Как играть"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.5 2c-1 .7-1.3 1-1.3 2.3m0 3h.01"/></svg><span>Как играть</span></button></div></div></header>
 <main><div class="intro"><div><div class="genre">Неоновый боулинг</div><h1>GLASS <span>STRIKE</span></h1></div><div class="record"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zm0 2H4v2c0 3 2 4 4 4m9-6h3v2c0 3-2 4-4 4m-4 2v4m-4 2h8"/></svg><div><small>Рекорд</small><b id="best">0</b></div></div></div>
 <section class="console" aria-label="Игра"><div class="hud"><div class="metric"><small>Раунд</small><b><span id="round">1</span><i> / 5</i></b></div><div class="metric"><small>Бросок</small><b><span id="attempt">1</span><i> / 2</i></b></div><div class="metric"><small>Очки</small><b id="score">0</b></div><div class="pins" title="Бутылок на дорожке"><svg viewBox="0 0 10 22"><path d="M3 1h4v2H6.6v4c0 2.2 2.4 2.8 2.4 5v8c0 .8-.5 1-1 1H2c-.5 0-1-.2-1-1v-8c0-2.2 2.4-2.8 2.4-5V3H3z"/></svg><b class="count" id="left" aria-label="Осталось бутылок">10</b></div></div>
@@ -19,6 +19,7 @@ main{padding:22px 0 24px}.intro{display:flex;align-items:flex-end;justify-conten
 <div class="keys"><span><kbd>←</kbd><kbd>→</kbd> прицел &nbsp; <kbd>Пробел</kbd> удерживайте для сильного броска</span><button id="reset" class="restart">Начать заново</button></div></main>
 <dialog id="modal" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogCopy"></div><button id="confirm" class="launch"></button><button id="cancel" class="cancel">Продолжить игру</button></dialog>
 <script>
+(() => {
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d'),background=document.createElement('canvas');
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),rand=(a,b)=>a+Math.random()*(b-a);
@@ -114,4 +115,5 @@ $('help').onclick=()=>modal('Как играть','<p>На телефоне ко
 $('reset').onclick=()=>modal('Начать заново?','<p>Текущий счёт сбросится. Сохранённый рекорд останется.</p>','Новая игра',newGame,true);
 $('confirm').onclick=()=>{$('modal').close();if(dialogAction)dialogAction()};$('cancel').onclick=()=>$('modal').close();
 new ResizeObserver(resize).observe(canvas);resize();newGame();requestAnimationFrame(frame);
-</script></html>
+})();
+</script></body></html>
